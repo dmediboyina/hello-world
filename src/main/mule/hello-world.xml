@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="633f1dcb-f79f-4bc9-b93d-92e88cac1f4a" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<flow name="hello-worldFlow" doc:id="f471d5b8-63b4-4286-8763-4c4aed07b508" >
+		<http:listener doc:name="Listener" doc:id="8d296c9b-f949-4179-8081-980212acf1a4" config-ref="HTTP_Listener_config" path="/path/{name}"/>
+		<ee:transform doc:name="Transform Message" doc:id="a73af0ad-2947-487e-8ccf-6cd6363bc448" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/java
+---
+"Hello " ++ (upper(attributes.uriParams.name) as String default "") ++ " Welcome to mule"]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="863e50bb-43c9-4d65-9c53-2f03f26f6096" message="#[payload]"/>
+	</flow>
+</mule>
